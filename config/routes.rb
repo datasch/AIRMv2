@@ -328,6 +328,11 @@ Rails.application.routes.draw do
             get :database_reports
             get 'recordings/:id', action: :recording, as: :recording
           end
+          resource :coverage, only: [], controller: 'coverage' do
+            get :reports
+            post :sync
+            get :sync_status
+          end
           resources :inboxes, only: [:index, :show, :create, :update, :destroy] do
             get :assignable_agents, on: :member
             get :campaigns, on: :member
@@ -618,6 +623,7 @@ Rails.application.routes.draw do
 
       post 'webhooks/stripe', to: 'webhooks/stripe#process_payload'
       post 'webhooks/firecrawl', to: 'webhooks/firecrawl#process_payload'
+      post 'webhooks/culqi', to: '/webhooks/culqi#process_payload'
     end
   end
 
@@ -709,6 +715,8 @@ Rails.application.routes.draw do
   post 'webhooks/instagram', to: 'webhooks/instagram#events'
   post 'webhooks/tiktok', to: 'webhooks/tiktok#events'
   post 'webhooks/shopify', to: 'webhooks/shopify#events'
+  post 'webhooks/culqi', to: 'webhooks/culqi#process_payload'
+  post 'api/v1/webhooks/culqi', to: 'webhooks/culqi#process_payload'
 
   namespace :twitter do
     resource :callback, only: [:show]

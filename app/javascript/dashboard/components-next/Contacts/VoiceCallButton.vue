@@ -51,14 +51,11 @@ const contactsUiFlags = useMapGetter('contacts/getUIFlags');
 const voiceInboxes = computed(() =>
   (inboxesList.value || []).filter(isVoiceCallEnabled)
 );
-const hasVoiceInboxes = computed(() => voiceInboxes.value.length > 0);
 const hasVoipEnabled = computed(
   () => voipState.isConfigured || voipState.isEnabled
 );
 
-const shouldRender = computed(
-  () => (hasVoiceInboxes.value || hasVoipEnabled.value) && !!props.phone
-);
+const shouldRender = computed(() => !!props.phone);
 
 const isInitiatingCall = computed(() => {
   return contactsUiFlags.value?.isInitiatingCall || false;
@@ -184,6 +181,7 @@ const onClick = async () => {
         const response = await VoipAPI.callContact({
           contactId: props.contactId,
           conversationId: props.conversationId,
+          phoneNumber: props.phone,
         });
         const data = response.data || {};
         const dest = data.destination || props.phone;
@@ -193,8 +191,8 @@ const onClick = async () => {
         voipState.remoteDisplayName = displayName;
         voipState.remoteNumber = displayPhone;
 
-        if (voipState.isRegistered && dest) {
-          makeCall(dest, props.conversationId, customCallerId);
+        if (dest) {
+          makeCall(dest, props.conversationId, customCallerId, displayPhone);
         } else {
           openDialer(displayPhone, props.conversationId);
         }
@@ -209,10 +207,10 @@ const onClick = async () => {
       }
     }
 
-    if (voipState.isRegistered) {
-      makeCall(props.phone, props.conversationId, customCallerId);
+    if (props.phone) {
+      makeCall(props.phone, props.conversationId, customCallerId, props.phone);
     } else {
-      openDialer(props.phone, props.conversationId);
+      openDialer('', props.conversationId);
     }
     return;
   }
@@ -237,8 +235,14 @@ const onClick = async () => {
     dialogRef.value?.open();
     return;
   }
-  const [inbox] = voiceInboxes.value;
-  await startCall(inbox.id);
+  if (voiceInboxes.value.length === 1) {
+    const [inbox] = voiceInboxes.value;
+    await startCall(inbox.id);
+    return;
+  }
+  if (props.phone) {
+    window.location.href = `tel:${props.phone}`;
+  }
 };
 
 const onPickInbox = async inbox => {
