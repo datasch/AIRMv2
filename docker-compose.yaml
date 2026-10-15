@@ -22,7 +22,7 @@ services:
       dockerfile: ./docker/dockerfiles/rails.Dockerfile
     image: chatwoot-rails:development
     volumes:
-      - ./:/app:delegated
+      - /home/giantucchi/Proyectos/airm_app:/app:delegated
       - node_modules:/app/node_modules
       - packs:/app/public/packs
       - cache:/app/tmp/cache
@@ -34,7 +34,7 @@ services:
       - mailhog
       - sidekiq
     ports:
-      - 3000:3000
+      - "${PORT:-3001}:3000"
     env_file: .env
     environment:
       - VITE_RUBY_HOST=vite
@@ -48,7 +48,7 @@ services:
     <<: *base
     image: chatwoot-rails:development
     volumes:
-      - ./:/app:delegated
+      - /home/giantucchi/Proyectos/airm_app:/app:delegated
       - node_modules:/app/node_modules
       - packs:/app/public/packs
       - cache:/app/tmp/cache
@@ -69,7 +69,7 @@ services:
       dockerfile: ./docker/dockerfiles/vite.Dockerfile
     image: chatwoot-vite:development
     volumes:
-      - ./:/app:delegated
+      - /home/giantucchi/Proyectos/airm_app:/app:delegated
       - node_modules:/app/node_modules
       - packs:/app/public/packs
       - cache:/app/tmp/cache

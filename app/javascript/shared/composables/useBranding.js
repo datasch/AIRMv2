@@ -15,7 +15,7 @@ export function useBranding() {
   const replaceInstallationName = text => {
     if (!text) return text;
 
-    const installationName = globalConfig.value?.installationName;
+    const installationName = globalConfig.value?.installationName || "AIRM Enterprise";
     if (!installationName) return text;
 
     return text.replace(/chatwoot/gi, installationName);

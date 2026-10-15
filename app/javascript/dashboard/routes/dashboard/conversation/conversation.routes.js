@@ -2,6 +2,7 @@
 import { frontendURL } from '../../../helper/URLHelper';
 import store from '../../../store';
 import ConversationView from './ConversationView.vue';
+import AirmExecutiveDashboard from '../AirmExecutiveDashboard.vue';
 
 const CONVERSATION_PERMISSIONS = [
   'administrator',
@@ -47,6 +48,25 @@ export default {
     {
       path: frontendURL('accounts/:accountId/dashboard'),
       name: 'home',
+      meta: {
+        permissions: CONVERSATION_PERMISSIONS,
+      },
+      component: AirmExecutiveDashboard,
+    },
+    {
+      path: frontendURL('accounts/:accountId/conversations'),
+      name: 'conversation_all',
+      meta: {
+        permissions: CONVERSATION_PERMISSIONS,
+      },
+      component: ConversationView,
+      props: () => {
+        return { inboxId: 0 };
+      },
+    },
+    {
+      path: frontendURL('accounts/:accountId/conversations/all'),
+      name: 'conversation_all_alias',
       meta: {
         permissions: CONVERSATION_PERMISSIONS,
       },

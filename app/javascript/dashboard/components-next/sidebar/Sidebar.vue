@@ -356,11 +356,6 @@ const newReportRoutes = () => [
     activeOn: ['team_reports_show'],
   },
   {
-    name: 'Click to Call',
-    label: t('SIDEBAR.CLICK_TO_CALL'),
-    to: accountScopedRoute('click_to_call_reports'),
-  },
-  {
     name: 'Database Reports',
     label: t('SIDEBAR.DATABASE_REPORTS'),
     to: accountScopedRoute('database_reports'),
@@ -372,14 +367,36 @@ const reportRoutes = computed(() => newReportRoutes());
 const menuItems = computed(() => {
   return [
     {
-      name: 'Inbox',
-      label: t('SIDEBAR.INBOX'),
+      name: 'ExecutiveDashboard',
+      label: 'Informes & ROI',
+      icon: 'i-lucide-bar-chart-3',
+      to: accountScopedRoute('home', {}, { tab: 'reports' }),
+      activeOn: ['home'],
+      badgeText: 'LIVE',
+    },
+    {
+      name: 'CaptainDashboard',
+      label: 'Captain AI (IAN)',
+      icon: 'i-lucide-bot',
+      to: accountScopedRoute('home', {}, { tab: 'captain' }),
+      activeOn: ['captain_assistants_create_index'],
+      badgeText: '✨',
+    },
+    {
+      name: 'VoipDashboard',
+      label: 'Llamadas VoIP',
+      icon: 'i-lucide-phone-call',
+      to: accountScopedRoute('home', {}, { tab: 'voip' }),
+      activeOn: ['calls_dashboard_index'],
+      badgeText: 'PBX',
+    },
+    {
+      name: 'InboxDashboard',
+      label: 'Mi Bandeja',
       icon: 'i-lucide-inbox',
-      to: accountScopedRoute('inbox_view'),
+      to: accountScopedRoute('home', {}, { tab: 'inbox' }),
       activeOn: ['inbox_view', 'inbox_view_conversation'],
-      getterKeys: {
-        count: 'notifications/getUnreadCount',
-      },
+      badgeText: '23',
     },
     {
       name: 'Conversation',
@@ -391,8 +408,12 @@ const menuItems = computed(() => {
           label: t('SIDEBAR.ALL_CONVERSATIONS'),
           icon: 'i-lucide-inbox',
           badgeCount: allUnreadCount.value,
-          activeOn: ['inbox_conversation'],
-          to: accountScopedRoute('home'),
+          activeOn: [
+            'inbox_conversation',
+            'conversation_all',
+            'conversation_all_alias',
+          ],
+          to: accountScopedRoute('conversation_all'),
         },
         {
           name: 'Mentions',
@@ -505,7 +526,7 @@ const menuItems = computed(() => {
     {
       name: 'Captain',
       icon: 'i-woot-captain',
-      label: t('SIDEBAR.CAPTAIN'),
+      label: 'Configuración Captain IA',
       activeOn: ['captain_assistants_create_index'],
       children: [
         {
@@ -584,17 +605,44 @@ const menuItems = computed(() => {
         },
       ],
     },
-    ...(isCallsAvailable.value
-      ? [
-          {
-            name: 'Calls',
-            label: t('SIDEBAR.CALLS'),
-            icon: 'i-lucide-phone',
-            to: accountScopedRoute('calls_dashboard_index'),
-            activeOn: ['calls_dashboard_index'],
-          },
-        ]
-      : []),
+    {
+      name: 'Reports',
+      label: 'Reportes Detallados',
+      icon: 'i-lucide-bar-chart-3',
+      children: [
+        {
+          name: 'Click to Call',
+          label: t('SIDEBAR.CLICK_TO_CALL'),
+          to: accountScopedRoute('click_to_call_reports'),
+        },
+        {
+          name: 'Report Overview',
+          label: t('SIDEBAR.REPORTS_OVERVIEW'),
+          to: accountScopedRoute('account_overview_reports'),
+        },
+        {
+          name: 'Report Conversation',
+          label: t('SIDEBAR.REPORTS_CONVERSATION'),
+          to: accountScopedRoute('conversation_reports'),
+        },
+        ...reportRoutes.value,
+        {
+          name: 'Reports CSAT',
+          label: t('SIDEBAR.CSAT'),
+          to: accountScopedRoute('csat_reports'),
+        },
+        {
+          name: 'Reports SLA',
+          label: t('SIDEBAR.REPORTS_SLA'),
+          to: accountScopedRoute('sla_reports'),
+        },
+        {
+          name: 'Reports Bot',
+          label: t('SIDEBAR.REPORTS_BOT'),
+          to: accountScopedRoute('bot_reports'),
+        },
+      ],
+    },
     {
       name: 'Contacts',
       label: t('SIDEBAR.CONTACTS'),
@@ -676,39 +724,6 @@ const menuItems = computed(() => {
             { page: 1, search: undefined }
           ),
           activeOn: ['companies_dashboard_index', 'companies_dashboard_show'],
-        },
-      ],
-    },
-    {
-      name: 'Reports',
-      label: t('SIDEBAR.REPORTS'),
-      icon: 'i-lucide-chart-spline',
-      children: [
-        {
-          name: 'Report Overview',
-          label: t('SIDEBAR.REPORTS_OVERVIEW'),
-          to: accountScopedRoute('account_overview_reports'),
-        },
-        {
-          name: 'Report Conversation',
-          label: t('SIDEBAR.REPORTS_CONVERSATION'),
-          to: accountScopedRoute('conversation_reports'),
-        },
-        ...reportRoutes.value,
-        {
-          name: 'Reports CSAT',
-          label: t('SIDEBAR.CSAT'),
-          to: accountScopedRoute('csat_reports'),
-        },
-        {
-          name: 'Reports SLA',
-          label: t('SIDEBAR.REPORTS_SLA'),
-          to: accountScopedRoute('sla_reports'),
-        },
-        {
-          name: 'Reports Bot',
-          label: t('SIDEBAR.REPORTS_BOT'),
-          to: accountScopedRoute('bot_reports'),
         },
       ],
     },
@@ -1005,14 +1020,8 @@ const menuItems = computed(() => {
           />
         </template>
         <template v-else>
-          <div
-            class="grid flex-shrink-0 place-content-center size-7 rounded-xl bg-black text-white dark:bg-black dark:text-white border border-slate-700/60 p-1 shadow-xs hover:scale-105 transition-transform"
-          >
-            <Logo class="size-5" />
-          </div>
-          <div class="flex-shrink-0 w-px h-3 bg-n-strong" />
           <SidebarAccountSwitcher
-            class="flex-grow -mx-1 min-w-0"
+            class="w-full min-w-0"
             @show-create-account-modal="emit('showCreateAccountModal')"
           />
         </template>

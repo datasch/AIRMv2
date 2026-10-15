@@ -259,23 +259,23 @@ const getAgentInitial = agent => {
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <!-- 1. Total Calls -->
         <div
-          class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+          class="glass-card p-5 rounded-2xl relative overflow-hidden group hover:border-white/20 transition-all"
         >
           <div class="flex items-center justify-between">
             <span
-              class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+              class="text-xs font-semibold uppercase tracking-wider text-slate-400"
             >
               {{ t('REPORT.CLICK_TO_CALL.TOTAL_CALLS') }}
             </span>
             <div
-              class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400"
+              class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-400"
             >
               <i class="i-lucide-phone-call text-lg" />
             </div>
           </div>
           <div class="mt-3 flex items-baseline gap-2">
             <span
-              class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100"
+              class="text-3xl font-extrabold tracking-tight text-white"
             >
               {{ reportsData.metrics.total_calls }}
             </span>
@@ -283,68 +283,70 @@ const getAgentInitial = agent => {
           <p class="mt-1.5 text-xs text-slate-400">
             {{ t('REPORT.CLICK_TO_CALL.TOTAL_CALLS_SUB') }}
           </p>
+          <div class="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-transparent" />
         </div>
 
         <!-- 2. Effective Calls -->
         <div
-          class="rounded-2xl border border-emerald-200/90 bg-emerald-50/40 p-5 shadow-sm dark:border-emerald-900/50 dark:bg-emerald-950/20"
+          class="glass-card-emerald p-5 rounded-2xl relative overflow-hidden group glow-emerald transition-all"
         >
           <div class="flex items-center justify-between">
             <span
-              class="text-xs font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300"
+              class="text-xs font-semibold uppercase tracking-wider text-emerald-300"
             >
               {{ t('REPORT.CLICK_TO_CALL.EFFECTIVE_CALLS') }}
             </span>
             <div
-              class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/80 dark:text-emerald-300"
+              class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300"
             >
               <i class="i-lucide-check-check text-lg" />
             </div>
           </div>
           <div class="mt-3 flex items-baseline gap-2.5">
             <span
-              class="text-3xl font-extrabold tracking-tight text-emerald-700 dark:text-emerald-300"
+              class="text-3xl font-extrabold tracking-tight text-emerald-300"
             >
               {{ reportsData.metrics.effective_calls }}
             </span>
             <span
-              class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200"
+              class="inline-flex items-center rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-0.5 text-xs font-bold text-emerald-200"
             >
               {{ `${reportsData.metrics.effective_percentage}%` }}
             </span>
           </div>
           <p
-            class="mt-1.5 text-xs text-emerald-700/80 dark:text-emerald-400/80"
+            class="mt-1.5 text-xs text-emerald-400/80"
           >
             {{ t('REPORT.CLICK_TO_CALL.EFFECTIVE_CALLS_SUB') }}
           </p>
+          <div class="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-400 to-emerald-600" />
         </div>
 
         <!-- 3. Ineffective / Test Calls -->
         <div
-          class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+          class="glass-card p-5 rounded-2xl relative overflow-hidden group hover:border-white/20 transition-all"
         >
           <div class="flex items-center justify-between">
             <span
-              class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+              class="text-xs font-semibold uppercase tracking-wider text-slate-400"
             >
               {{ t('REPORT.CLICK_TO_CALL.INEFFECTIVE_CALLS') }}
             </span>
             <div
-              class="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400"
+              class="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400"
             >
               <i class="i-lucide-phone-missed text-lg" />
             </div>
           </div>
           <div class="mt-3 flex items-baseline gap-2.5">
             <span
-              class="text-3xl font-extrabold tracking-tight text-rose-600 dark:text-rose-400"
+              class="text-3xl font-extrabold tracking-tight text-rose-400"
             >
               {{ reportsData.metrics.ineffective_calls }}
             </span>
             <span
               v-if="reportsData.metrics.test_calls > 0"
-              class="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"
+              class="inline-flex items-center rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-xs font-semibold text-amber-300"
             >
               {{
                 t('REPORT.CLICK_TO_CALL.TEST_CALLS_COUNT', {
@@ -356,27 +358,28 @@ const getAgentInitial = agent => {
           <p class="mt-1.5 text-xs text-slate-400">
             {{ t('REPORT.CLICK_TO_CALL.INEFFECTIVE_CALLS_SUB') }}
           </p>
+          <div class="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-rose-500 to-transparent" />
         </div>
 
         <!-- 4. Average Handling Time (TMO) -->
         <div
-          class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+          class="glass-card p-5 rounded-2xl relative overflow-hidden group hover:border-white/20 transition-all"
         >
           <div class="flex items-center justify-between">
             <span
-              class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+              class="text-xs font-semibold uppercase tracking-wider text-slate-400"
             >
               {{ t('REPORT.CLICK_TO_CALL.TMO') }}
             </span>
             <div
-              class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400"
+              class="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-400"
             >
               <i class="i-lucide-clock text-lg" />
             </div>
           </div>
           <div class="mt-3 flex items-baseline gap-2">
             <span
-              class="text-3xl font-extrabold font-mono tracking-tight text-slate-900 dark:text-slate-100"
+              class="text-3xl font-extrabold font-mono tracking-tight text-white"
             >
               {{ reportsData.metrics.tmo_formatted }}
             </span>
@@ -387,6 +390,7 @@ const getAgentInitial = agent => {
           <p class="mt-1.5 text-xs text-slate-400">
             {{ t('REPORT.CLICK_TO_CALL.TMO_SUB') }}
           </p>
+          <div class="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-500 to-transparent" />
         </div>
       </div>
 

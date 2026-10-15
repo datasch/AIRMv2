@@ -74,34 +74,33 @@ const emitNewAccount = () => {
         :data-account-id="accountId"
         aria-haspopup="listbox"
         aria-controls="account-options"
-        class="flex items-center gap-2 justify-between w-full rounded-lg px-2 py-1 transition-all"
-        :class="[
-          isOpen && 'bg-n-alpha-2',
-          showAccountSwitcher
-            ? 'hover:bg-n-alpha-1 cursor-pointer'
-            : 'cursor-default',
-        ]"
+        class="flex items-center gap-3 justify-between w-full rounded-xl p-2 bg-white/[0.04] border border-white/[0.08] shadow-inner transition-all hover:bg-white/[0.08] cursor-pointer mb-2"
+        :class="[isOpen && 'bg-n-alpha-2']"
         @click="() => showAccountSwitcher && toggle()"
       >
-        <div class="flex items-center gap-1.5 min-w-0 flex-1">
-          <span
-            class="text-sm font-semibold leading-5 text-n-slate-12 truncate"
-            aria-live="polite"
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <div
+            class="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center font-black text-slate-950 text-sm shadow-[0_0_15px_rgba(16,185,129,0.5)] flex-shrink-0"
           >
-            {{ currentAccount.name }}
-          </span>
-          <span
-            class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0"
-          >
-            <span class="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            {{ $t('SIDEBAR.AI_BADGE') }}
-          </span>
+            {{ (currentAccount.name || 'G')[0].toUpperCase() }}
+          </div>
+          <div class="truncate text-left leading-tight">
+            <div class="text-xs font-black text-white tracking-wide">
+              {{ currentAccount.name ? currentAccount.name.split(' ')[0] : 'Giantucchi' }}
+            </div>
+            <div
+              class="text-emerald-400 text-[10px] font-bold tracking-wider uppercase flex items-center gap-1 mt-0.5"
+            >
+              <span>AIRM Enterprise</span>
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            </div>
+          </div>
         </div>
 
         <span
           v-if="showAccountSwitcher"
           aria-hidden="true"
-          class="i-lucide-chevron-down size-3.5 text-n-slate-10 flex-shrink-0"
+          class="i-lucide-chevron-down size-3.5 text-slate-400 flex-shrink-0"
         />
       </button>
     </template>

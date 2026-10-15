@@ -18,6 +18,7 @@ const props = defineProps({
   activeOn: { type: Array, default: () => [] },
   children: { type: Array, default: undefined },
   getterKeys: { type: Object, default: () => ({}) },
+  badgeText: { type: String, default: '' },
 });
 
 const {
@@ -143,6 +144,19 @@ const isLastVisibleChild = child => {
 
 const isActive = computed(() => {
   if (props.to) {
+    if (props.to.query?.tab) {
+      return (
+        route.name === (props.to.name || 'home') &&
+        route.query?.tab === props.to.query.tab
+      );
+    }
+    if (
+      route.name === 'home' &&
+      (!route.query?.tab || route.query.tab === 'reports') &&
+      props.name === 'ExecutiveDashboard'
+    ) {
+      return true;
+    }
     if (route.path === resolvePath(props.to)) return true;
 
     return props.activeOn.includes(route.name);
@@ -293,6 +307,7 @@ watch(
         :name
         :label
         :to
+        :badge-text="badgeText"
         :getter-keys="getterKeys"
         :is-active="isActive"
         :has-active-child="hasActiveChild"

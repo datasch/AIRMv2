@@ -5,10 +5,10 @@ import { useUISettings } from 'dashboard/composables/useUISettings';
 
 const SidebarControl = Symbol('SidebarControl');
 
-const DEFAULT_WIDTH = 200;
+const DEFAULT_WIDTH = 256;
 const MIN_WIDTH = 56;
 const COLLAPSED_THRESHOLD = 160;
-const MAX_WIDTH = 320;
+const MAX_WIDTH = 340;
 
 // Shared state for active popover (only one can be open at a time)
 const activePopover = ref(null);
@@ -17,7 +17,11 @@ let globalCloseTimeout = null;
 export function useSidebarResize() {
   const { uiSettings, updateUISettings } = useUISettings();
 
-  const sidebarWidth = ref(uiSettings.value.sidebar_width || DEFAULT_WIDTH);
+  const sidebarWidth = ref(
+    uiSettings.value.sidebar_width && uiSettings.value.sidebar_width >= 240
+      ? uiSettings.value.sidebar_width
+      : DEFAULT_WIDTH
+  );
   const isCollapsed = computed(() => sidebarWidth.value < COLLAPSED_THRESHOLD);
 
   const setSidebarWidth = width => {

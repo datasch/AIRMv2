@@ -12,6 +12,7 @@ const props = defineProps({
   isActive: { type: Boolean, default: false },
   hasActiveChild: { type: Boolean, default: false },
   getterKeys: { type: Object, default: () => ({}) },
+  badgeText: { type: String, default: '' },
 });
 
 const emit = defineEmits(['toggle']);
@@ -65,7 +66,13 @@ const count = computed(() =>
         {{ label }}
       </span>
       <span
-        v-if="dynamicCount && !expandable"
+        v-if="badgeText"
+        class="px-1.5 py-0.5 rounded font-mono font-black text-[9px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex-shrink-0"
+      >
+        {{ badgeText }}
+      </span>
+      <span
+        v-else-if="dynamicCount && !expandable"
         class="inline-grid h-5 min-w-5 place-items-center rounded-full bg-n-slate-4 px-1 text-xxs font-medium leading-3 text-n-slate-12 dark:bg-n-slate-5 flex-shrink-0"
       >
         {{ count }}

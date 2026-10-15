@@ -1,0 +1,3 @@
+backend: bin/rails s -p 3001
+worker: dotenv bundle exec sidekiq -C config/sidekiq.yml
+vite: bin/vite dev --port 3036

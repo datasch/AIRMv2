@@ -13,6 +13,7 @@ import {
   DropdownSeparator,
   DropdownItem,
 } from 'next/dropdown-menu/base';
+import { getUserRole } from 'dashboard/helper/permissionsHelper';
 import CustomBrandPolicyWrapper from '../../components/CustomBrandPolicyWrapper.vue';
 
 defineProps({
@@ -42,6 +43,11 @@ const showChatSupport = computed(() => {
       FEATURE_FLAGS.CONTACT_CHATWOOT_SUPPORT_TEAM
     ) && globalConfig.value.chatwootInboxToken
   );
+});
+
+const isAdmin = computed(() => {
+  if (currentUser.value?.type === 'SuperAdmin') return true;
+  return getUserRole(currentUser.value, accountId.value) === 'administrator';
 });
 
 const toggleChatSupport = () => {
@@ -135,10 +141,10 @@ const allowedMenuItems = computed(() => {
   >
     <template #trigger="{ toggle, isOpen }">
       <button
-        class="flex gap-2 items-center p-1 text-left rounded-lg cursor-pointer hover:bg-n-alpha-1"
+        class="flex gap-2.5 items-center p-2 text-left rounded-xl cursor-pointer bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] transition-all"
         :class="[
-          { 'bg-n-alpha-1': isOpen },
-          isCollapsed ? 'justify-center' : 'w-full',
+          { 'bg-white/[0.08]': isOpen },
+          isCollapsed ? 'justify-center p-1' : 'w-full',
         ]"
         :title="isCollapsed ? currentUser.available_name : undefined"
         @click="toggle"
@@ -148,7 +154,7 @@ const allowedMenuItems = computed(() => {
           :name="currentUser.available_name"
           :src="currentUser.avatar_url"
           :status="currentUserAvailability"
-          class="flex-shrink-0"
+          class="flex-shrink-0 ring-1 ring-emerald-400/60 rounded-full"
         />
         <div v-if="!isCollapsed" class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5">
@@ -158,8 +164,8 @@ const allowedMenuItems = computed(() => {
               {{ currentUser.available_name }}
             </span>
             <span
-              v-if="currentUser.type === 'SuperAdmin'"
-              class="text-[9px] uppercase tracking-wider font-bold px-1.5 py-0.2 rounded bg-n-brand/10 text-n-brand shrink-0"
+              v-if="isAdmin"
+              class="text-[9px] uppercase tracking-wider font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0"
             >
               {{ $t('SIDEBAR.ADMIN_BADGE') }}
             </span>
@@ -168,6 +174,10 @@ const allowedMenuItems = computed(() => {
             {{ currentUser.email }}
           </div>
         </div>
+        <span
+          v-if="!isCollapsed"
+          class="i-lucide-settings size-4 text-slate-500 hover:text-slate-300 ml-auto shrink-0 transition-colors"
+        />
       </button>
     </template>
     <DropdownBody class="bottom-12 z-50 mb-2 w-80 ltr:left-0 rtl:right-0">

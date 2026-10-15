@@ -4,8 +4,9 @@ set -x
 rm -rf /app/tmp/pids/server.pid
 rm -rf /app/tmp/cache/*
 
-pnpm store prune
-pnpm install --force
+if [ ! -d "/app/node_modules/vite" ]; then
+  pnpm install --prefer-offline
+fi
 
 echo "Ready to run Vite development server."
 
