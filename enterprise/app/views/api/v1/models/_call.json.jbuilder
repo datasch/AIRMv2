@@ -8,7 +8,9 @@ json.end_reason call.end_reason
 json.started_at call.started_at&.to_i
 json.created_at call.created_at.to_i
 json.message_id call.message_id
-json.recording_url call.recording_url || call.meta&.dig('recording_url')
+raw_recording_url = call.recording_url || call.meta&.dig('recording_url')
+has_valid_recording = raw_recording_url.present? && (call.recording&.attached? || (call.duration_seconds.to_i >= 2 && call.status == 'completed'))
+json.recording_url has_valid_recording ? raw_recording_url : nil
 json.transcript call.transcript
 json.disposition call.meta&.dig('disposition')
 json.call_category call.meta&.dig('call_category')

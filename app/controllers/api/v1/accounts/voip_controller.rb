@@ -360,8 +360,38 @@ class Api::V1::Accounts::VoipController < Api::V1::Accounts::BaseController
                       'ineffective'
                     end
 
-    conversation = Current.account.conversations.find_by(id: conversation_id)
-    contact = conversation&.contact || Current.account.contacts.find_by(phone_number: phone_number)
+    has_audio_recording = %w[completed answered].include?(status) && duration_seconds >= 2 && (is_effective || is_test)
+    recording_url = has_audio_recording ? "/api/v1/accounts/#{Current.account.id}/voip/recordings/#{call_id}" : nil
+
+    conversation = Current.account.conversations.find_by(id: conversation_id) if conversation_id.present?
+    clean_num = phone_number.to_s.gsub(/[^\d+]/, '')
+    contact = conversation&.contact ||
+              Current.account.contacts.find_by(phone_number: phone_number) ||
+              (clean_num.present? ? Current.account.contacts.find_by(phone_number: clean_num) : nil)
+
+    if contact.blank? && clean_num.present?
+      contact = Current.account.contacts.create(
+        name: clean_num,
+        phone_number: clean_num
+      )
+    end
+
+    conversation ||= contact&.conversations&.order(updated_at: :desc)&.first
+
+    default_inbox = Current.account.inboxes.where(channel_type: ['Channel::Whatsapp', 'Channel::TwilioSms', 'Channel::Api', 'Channel::WebWidget']).first || Current.account.inboxes.first
+
+    if conversation.blank? && contact.present? && default_inbox.present?
+      conversation = Current.account.conversations.create(
+        inbox: default_inbox,
+        contact: contact,
+        status: :open,
+        assignee_id: Current.user&.id
+      )
+    end
+
+    conversation ||= Current.account.conversations.first
+    contact ||= conversation&.contact || Current.account.contacts.first
+    inbox = conversation&.inbox || default_inbox
 
     # Persistir en voip_call_logs
     call_log = Current.account.voip_call_logs.find_or_initialize_by(call_id: call_id)
@@ -374,7 +404,7 @@ class Api::V1::Accounts::VoipController < Api::V1::Accounts::BaseController
       status: status,
       call_category: call_category,
       disposition: disposition,
-      recording_url: "/api/v1/accounts/#{Current.account.id}/voip/recordings/#{call_id}",
+      recording_url: recording_url,
       metadata: {
         agent_name: Current.user&.name,
         initiated_at: Time.current - duration_seconds.seconds
@@ -387,18 +417,19 @@ class Api::V1::Accounts::VoipController < Api::V1::Accounts::BaseController
     end
 
     # Sincronizar en tabla calls para visibilidad unificada en CallsIndex
-    if conversation.present? && conversation.inbox.present?
+    if conversation.present? && inbox.present? && contact.present?
       call_status = case status
-                    when 'completed' then 'completed'
-                    when 'missed' then 'no_answer'
+                    when 'completed', 'answered' then 'completed'
+                    when 'missed', 'busy' then 'no_answer'
+                    when 'rejected' then 'rejected'
                     else 'failed'
                     end
 
       call_rec = Current.account.calls.find_or_initialize_by(provider: :voip, provider_call_id: call_id)
       call_rec.assign_attributes(
-        inbox: conversation.inbox,
+        inbox: inbox,
         conversation: conversation,
-        contact: contact || conversation.contact,
+        contact: contact,
         accepted_by_agent_id: Current.user&.id,
         direction: :outgoing,
         status: call_status,
@@ -407,7 +438,7 @@ class Api::V1::Accounts::VoipController < Api::V1::Accounts::BaseController
         meta: {
           disposition: disposition,
           call_category: call_category,
-          recording_url: "/api/v1/accounts/#{Current.account.id}/voip/recordings/#{call_id}"
+          recording_url: recording_url
         }
       )
       begin
@@ -447,9 +478,8 @@ class Api::V1::Accounts::VoipController < Api::V1::Accounts::BaseController
 
       logged_phone = PhoneMaskerService.can_view_full_phone? ? (phone_number.presence || contact&.phone_number) : (PhoneMaskerService.mask(phone_number.presence || contact&.phone_number))
       disposition_part = disposition.present? ? "\n• Tipificación de llamada: **#{disposition}**" : ''
-      audio_url = "/api/v1/accounts/#{Current.account.id}/voip/recordings/#{call_id}"
-      audio_part = if is_effective || is_test
-                     "\n\n🎧 **Grabación de llamada:**\n<audio controls class=\"w-full mt-2 rounded border border-slate-700 bg-slate-900/50\" preload=\"none\"><source src=\"#{audio_url}\" type=\"audio/wav\">Tu navegador no soporta el reproductor de audio.</audio>"
+      audio_part = if recording_url.present?
+                     "\n\n🎧 **Grabación de llamada:**\n<audio controls class=\"w-full mt-2 rounded border border-slate-700 bg-slate-900/50\" preload=\"none\"><source src=\"#{recording_url}\" type=\"audio/wav\">Tu navegador no soporta el reproductor de audio.</audio>"
                    else
                      ''
                    end
@@ -480,7 +510,9 @@ class Api::V1::Accounts::VoipController < Api::V1::Accounts::BaseController
     search_paths = [
       "/var/spool/asterisk/monitor/#{filename}",
       Rails.root.join('storage', 'recordings', filename).to_s,
-      Rails.root.join('tmp', 'recordings', filename).to_s
+      Rails.root.join('storage', filename).to_s,
+      Rails.root.join('tmp', 'recordings', filename).to_s,
+      Rails.root.join('tmp', filename).to_s
     ]
 
     file_path = search_paths.find { |p| File.exist?(p) }

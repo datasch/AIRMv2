@@ -8,7 +8,7 @@ class CallFinder
   end
 
   def perform
-    sync_voip_call_logs_if_empty
+    sync_missing_voip_calls
     @calls = @current_account.calls
     filter_by_visibility
     filter_by_status
@@ -22,34 +22,64 @@ class CallFinder
 
   private
 
-  def sync_voip_call_logs_if_empty
-    return if @current_account.calls.exists? || !@current_account.voip_call_logs.exists?
+  def sync_missing_voip_calls
+    return unless @current_account.voip_call_logs.exists?
 
-    default_inbox = @current_account.inboxes.first
+    existing_voip_ids = @current_account.calls.where(provider: :voip).pluck(:provider_call_id).to_set
+    missing_logs = @current_account.voip_call_logs.where.not(call_id: existing_voip_ids)
+    return if missing_logs.empty?
+
+    default_inbox = @current_account.inboxes.where(channel_type: ['Channel::Whatsapp', 'Channel::TwilioSms', 'Channel::Api', 'Channel::WebWidget']).first || @current_account.inboxes.first
     default_conv = @current_account.conversations.first
     default_contact = @current_account.contacts.first
 
-    @current_account.voip_call_logs.find_each do |log|
+    missing_logs.find_each do |log|
       conv = if log.conversation_id.present?
                @current_account.conversations.find_by(id: log.conversation_id)
              elsif log.contact_id.present?
                @current_account.conversations.where(contact_id: log.contact_id).order(updated_at: :desc).first
              elsif log.phone_number.present?
                clean_num = log.phone_number.gsub(/[^\d+]/, '')
-               matching_contact = @current_account.contacts.find_by(phone_number: clean_num)
+               matching_contact = @current_account.contacts.find_by(phone_number: clean_num) if clean_num.present?
                matching_contact&.conversations&.order(updated_at: :desc)&.first
              end
 
+      contact = conv&.contact || log.contact
+      if contact.blank? && log.phone_number.present?
+        clean_num = log.phone_number.gsub(/[^\d+]/, '')
+        contact = @current_account.contacts.find_by(phone_number: clean_num) if clean_num.present?
+      end
+      contact ||= default_contact
+      next if contact.blank?
+
+      inbox = conv&.inbox || default_inbox
+      next if inbox.blank?
+
+      if conv.blank?
+        conv = contact.conversations.order(updated_at: :desc).first
+        if conv.blank?
+          conv = @current_account.conversations.create(
+            inbox: inbox,
+            contact: contact,
+            status: :open,
+            assignee_id: log.user_id.presence || @current_user&.id
+          )
+        end
+      end
       conv ||= default_conv
       next if conv.blank?
 
-      inbox = conv.inbox || default_inbox
-      next if inbox.blank?
-
-      contact = conv.contact || log.contact || default_contact
-      next if contact.blank?
-
       agent_id = log.user_id.presence || @current_user&.id
+
+      has_recording = log.status == 'completed' && log.duration_seconds.to_i >= 2
+      rec_url = has_recording ? log.recording_url : nil
+
+      call_status = case log.status
+                    when 'completed', 'answered' then 'completed'
+                    when 'missed', 'busy' then 'no_answer'
+                    when 'rejected' then 'rejected'
+                    else 'failed'
+                    end
 
       call_rec = @current_account.calls.find_or_initialize_by(provider: :voip, provider_call_id: log.call_id)
       call_rec.assign_attributes(
@@ -58,14 +88,14 @@ class CallFinder
         contact: contact,
         accepted_by_agent_id: agent_id,
         direction: :outgoing,
-        status: log.status == 'completed' ? 'completed' : 'failed',
+        status: call_status,
         duration_seconds: log.duration_seconds || 0,
         created_at: log.created_at || Time.current,
         started_at: log.created_at || Time.current,
         meta: {
           disposition: log.disposition,
           call_category: log.call_category,
-          recording_url: log.recording_url
+          recording_url: rec_url
         }
       )
       call_rec.save
